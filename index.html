@@ -89,7 +89,7 @@ function render(s) {
   if (qid !== curQ) { curQ = qid; picks = new Set(); draft = ''; }
   lastKey = key;
   $('me').textContent = me ? '👤 ' + me.name : '';
-  const scoreLine = s.score != null ? `<p class="muted">目前 ${s.score} 分 · 第 ${s.rank} 名（共 ${s.players} 人）</p>` : '';
+  const scoreLine = s.score > 0 ? `<p class="muted">目前 ${s.score} 分 · 第 ${s.rank} 名（共 ${s.players} 人）</p>` : '';
 
   if (s.phase === 'lobby') {
     view.innerHTML = `<section class="card hero"><div class="ram" style="width:130px">${RAM_SVG}</div>
@@ -116,7 +116,7 @@ function render(s) {
       body = `<div class="opts">${q.options.map((o, i) => `<button class="opt ${picks.has(i) ? 'sel' : ''}" data-i="${i}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`
         + (q.type === 'multi' ? `<p class="muted" style="margin:0;font-size:14px">可複選，要全部選對才得分</p><button class="primary" id="send">送出答案</button>` : '');
     }
-    view.innerHTML = `<section class="card q">${head}<div class="timer"><span>越快答對分數越高</span><span id="secs"></span></div><div class="bar"><i id="tb"></i></div>${body}<div class="err" id="se"></div></section>`;
+    view.innerHTML = `<section class="card q">${head}<div class="timer"><span>${q.type === 'open' ? '揭曉時由主持人評分' : '越快答對分數越高'}</span><span id="secs"></span></div><div class="bar"><i id="tb"></i></div>${body}<div class="err" id="se"></div></section>`;
     view.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
       const i = +b.dataset.i;
       if (q.type === 'multi') { picks.has(i) ? picks.delete(i) : picks.add(i); b.classList.toggle('sel'); }
