@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>恆達尾牙｜主持控台</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.wrap{max-width:1500px;margin:0 auto;padding:22px clamp(16px,3vw,40px) 120px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button.on{border-color:var(--gold);color:var(--gold)}
+#login{max-width:440px;margin:12vh auto;padding:32px;display:grid;gap:14px;text-align:center}
+#login .ram{width:140px;margin:0 auto}
+.stage{padding:clamp(22px,3.5vw,56px);min-height:68vh;display:flex;flex-direction:column;gap:22px}
+.lobby{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
+.lobby h1{font-size:clamp(44px,6.4vw,96px);line-height:1.08;margin:12px 0 18px;font-weight:900}
+.qr{background:#fff;border-radius:22px;padding:18px;max-width:380px;width:100%;margin-left:auto}
+.qr svg{display:block;width:100%;height:auto}
+.url{font-size:clamp(16px,1.6vw,22px);color:var(--gold);word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#1f3836;border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:clamp(14px,1.3vw,18px)}
+.qhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qhead strong{color:var(--gold);font-size:clamp(16px,1.5vw,22px)}
+.qhead .sp{flex:1}
+.count{font-size:clamp(18px,1.8vw,26px);font-weight:700}
+.secs{font-size:clamp(34px,4vw,64px);font-weight:900;color:var(--gold);min-width:2.5ch;text-align:right;line-height:1}
+.qtext{font-size:clamp(30px,4.2vw,66px);line-height:1.2;margin:0;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid .opt{font-size:clamp(20px,2.2vw,34px);padding:clamp(14px,1.6vw,24px);position:relative;overflow:hidden}
+.grid .opt .l{width:clamp(36px,3vw,52px);height:clamp(36px,3vw,52px)}
+.grid .opt .n{margin-left:auto;font-size:.8em;color:var(--dim)}
+.grid .opt .fill{position:absolute;inset:auto 0 0 0;height:6px;background:var(--gold);opacity:.8}
+.grid .opt.right .fill{background:var(--ok)}
+.note{background:#0f1f1f;border-radius:14px;padding:16px 20px;color:var(--dim);font-size:clamp(16px,1.6vw,24px)}
+.texts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.texts div{background:#1f3836;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.texts div.got{border-color:var(--ok)}
+.texts b{color:var(--gold)}
+.texts .aw{display:flex;gap:6px;flex-wrap:wrap}
+.texts .aw button{padding:4px 10px;min-height:36px;font-size:14px}
+.board{display:grid;gap:10px;max-width:980px;margin:0 auto;width:100%}
+.board div{display:flex;align-items:center;gap:18px;padding:12px 20px;border-radius:14px;background:#1f3836;font-size:clamp(18px,2vw,28px)}
+.board div b{margin-left:auto;color:var(--gold)}
+.board div.p1{font-size:clamp(26px,3.2vw,46px);border:2px solid var(--gold)}
+.board div.p2,.board div.p3{font-size:clamp(22px,2.6vw,36px)}
+.rk{width:3ch;color:var(--dim);font-weight:900}
+.ctrl{position:fixed;left:0;right:0;bottom:0;background:#0b1716ee;border-top:1px solid var(--line);padding:10px clamp(12px,3vw,40px);display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:20;backdrop-filter:blur(6px)}
+.ctrl .sp{flex:1}
+.ctrl .info{color:var(--dim);font-size:14px}
+.ed{display:grid;gap:16px;max-width:980px}
+.eq{padding:18px;display:grid;gap:12px}
+.eq .row{display:grid;grid-template-columns:minmax(0,1fr) 150px 120px;gap:10px}
+.eq .orow{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.eq .orow label{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:14px;color:var(--dim)}
+.eq .orow input[type=radio],.eq .orow input[type=checkbox]{width:22px;height:22px}
+.eq .acts{display:flex;gap:8px;flex-wrap:wrap}
+.eq .acts button,.eq .orow button{padding:6px 12px;min-height:38px;font-size:14px}
+.eq h3{margin:0;color:var(--gold);font-size:16px}
+.lab{font-size:13px;color:var(--dim);margin-bottom:4px;display:block}
+.sticky{position:sticky;top:0;z-index:5;background:#10201fee;padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.adm{display:grid;gap:16px;max-width:900px}
+.adm section{padding:20px;display:grid;gap:12px}
+.adm h3{margin:0}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.plist button{padding:4px 12px;min-height:36px;font-weight:400}
+@media(max-width:800px){.lobby{grid-template-columns:1fr}.qr{margin:0 auto}.grid{grid-template-columns:1fr}.eq .row{grid-template-columns:1fr 1fr}.eq .row>:first-child{grid-column:1/-1}}
+:fullscreen .ctrl{opacity:.15;transition:opacity .2s}:fullscreen .ctrl:hover{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="brand">恆達空間智庫 · 尾牙有獎徵答 · 主持控台</span>
+    <div class="tabs hide" id="tabs">
+      <button data-t="stage" class="on">主持投影</button>
+      <button data-t="edit">編輯題庫</button>
+      <button data-t="admin">玩家與設定</button>
+      <button id="fs">全螢幕</button>
+    </div>
+  </div>
+
+  <section class="card" id="login">
+    <div class="ram">RAM</div>
+    <h2 style="margin:0">主持人登入</h2>
+    <form id="lf" style="display:grid;gap:10px">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="主持人 PIN">
+      <button class="primary">登入</button>
+      <div id="le" style="color:var(--bad);min-height:22px"></div>
+    </form>
+  </section>
+
+  <section class="card stage hide" id="stage"></section>
+  <section class="hide" id="edit"></section>
+  <section class="hide" id="admin"></section>
+</div>
+
+<div class="ctrl hide" id="ctrl">
+  <button id="bLobby">回大廳</button>
+  <button id="bPrev">◀ 上一題</button>
+  <button id="bNext">下一題 ▶</button>
+  <button class="primary" id="bMain">開始</button>
+  <button id="bBoard">排行榜</button>
+  <span class="sp"></span>
+  <span class="info" id="info"></span>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+document.querySelector('#login .ram').innerHTML = RAM_SVG;
+const JOIN_URL = new URL('./', location.href).href;
+let PIN = '';
+try { PIN = sessionStorage.getItem('sdi-party-pin') || ''; } catch (e) {}
+let D = null, QS = [], preview = null, lastKey = '', tab = 'stage', busy = false;
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hide'), 2600); }
+
+async function hostRpc(fn, args) {
+  const r = await rpc(fn, Object.assign({ p_pin: PIN }, args || {}));
+  if (r && (r.error === 'bad' || r.error === 'locked')) { logout(r.error === 'locked' ? 'PIN 錯誤太多次，請 5 分鐘後再試' : 'PIN 已變更，請重新登入'); throw new Error('auth'); }
+  return r;
+}
+
+function logout(msg) {
+  PIN = ''; try { sessionStorage.removeItem('sdi-party-pin'); } catch (e) {}
+  ['tabs', 'stage', 'edit', 'admin', 'ctrl'].forEach(i => $(i).classList.add('hide'));
+  $('login').classList.remove('hide'); $('le').textContent = msg || '';
+}
+
+$('lf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p = $('pin').value.trim(); if (!p) return;
+  try {
+    const r = await rpc('party_host_login', { p_pin: p });
+    if (!r.ok) { $('le').textContent = r.reason === 'locked' ? '錯誤太多次，請 5 分鐘後再試' : 'PIN 不正確'; return; }
+    PIN = p; try { sessionStorage.setItem('sdi-party-pin', p); } catch (e) {}
+    start();
+  } catch (err) { $('le').textContent = '連線失敗，請檢查網路'; }
+});
+
+async function loadQs() { const r = await hostRpc('party_host_questions'); QS = r.questions || []; }
+
+async function start() {
+  $('login').classList.add('hide'); $('tabs').classList.remove('hide');
+  await loadQs();
+  showTab('stage');
+  poll();
+}
+
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('#tabs [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ['stage', 'edit', 'admin'].forEach(i => $(i).classList.toggle('hide', i !== t));
+  $('ctrl').classList.toggle('hide', t !== 'stage');
+  if (t === 'edit') renderEditor();
+  if (t === 'admin') renderAdmin();
+  lastKey = '';
+  if (D) renderStage();
+}
+document.querySelectorAll('#tabs [data-t]').forEach(b => b.addEventListener('click', async () => {
+  if (b.dataset.t === 'edit') { try { await loadQs(); } catch (e) {} }
+  showTab(b.dataset.t);
+}));
+$('fs').addEventListener('click', () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} });
+
+// ---------------- stage ----------------
+function qrSvg() {
+  try { const q = qrcode(0, 'M'); q.addData(JOIN_URL); q.make(); return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); }
+  catch (e) { return '<p style="color:#000">QR 載入失敗</p>'; }
+}
+
+function renderStage() {
+  if (!D || tab !== 'stage') return;
+  const key = JSON.stringify(Object.assign({}, D, { now: 0 })) + '|' + preview;
+  if (key === lastKey) return;
+  lastKey = key;
+  const st = $('stage');
+  const total = QS.length;
+
+  if (preview !== null) {
+    const q = QS[preview];
+    if (!q) { preview = null; return renderStage(); }
+    st.innerHTML = `<div class="qhead"><strong>第 ${preview + 1} 題／共 ${total} 題</strong><span class="tag">${TYPE_NAMES[q.type]}</span><span class="tag">準備中 · ${q.seconds} 秒</span><span class="sp"></span><span class="count">已加入 ${D.players} 人</span></div>
+      <h2 class="qtext">${esc(q.text)}</h2>${optsHtml(q, null)}
+      <p class="muted" style="margin:0">按「開始作答」後，題目才會出現在大家的手機上。</p>`;
+    return updCtrl();
+  }
+
+  if (D.phase === 'lobby') {
+    const names = D.names.slice(-80).map(n => `<span>${esc(n.name)}</span>`).join('');
+    st.innerHTML = `<div class="lobby"><div>
+        <p class="brand">2027 ／ 羊年尾牙</p>
+        <h1>今晚不對圖，<br>只對答案。</h1>
+        <p class="count">用手機掃 QR Code 加入作答</p>
+        <p class="url">${esc(JOIN_URL)}</p></div>
+        <div class="qr">${qrSvg()}</div></div>
+      <div><p class="count" style="margin:0 0 10px">已加入 <span style="color:var(--gold)">${D.players}</span> 人</p><div class="chips">${names}</div></div>`;
+    return updCtrl();
+  }
+
+  if (D.phase === 'podium') {
+    const rows = D.leaderboard.map(p => `<div class="p${p.rank}"><span class="rk">${p.rank}</span><span>${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+    st.innerHTML = `<p class="brand" style="text-align:center">排行榜</p><h2 class="qtext" style="text-align:center">今晚的答案王</h2>
+      <div class="board">${rows || '<p class="muted">還沒有人得分</p>'}</div>`;
+    return updCtrl();
+  }
+
+  const q = D.question;
+  if (!q) { st.innerHTML = '<h2>題庫是空的，請先到「編輯題庫」新增題目。</h2>'; return updCtrl(); }
+  const reveal = D.phase === 'reveal';
+  const label = D.phase === 'question' ? '作答中' : reveal ? '揭曉' : '已截止';
+  let body = '';
+  if (q.type === 'open') {
+    if (reveal) {
+      body = `<div class="texts">${(D.texts || []).map(t => `<div class="${t.points > 0 ? 'got' : ''}"><b>${esc(t.name)}</b><span>${esc(t.text)}</span>
+        <span class="aw">${[0, 300, 500, 1000].map(p => `<button data-p="${p}" data-id="${esc(t.id)}" ${t.points === p ? 'class="primary"' : ''}>${p ? '+' + p : '0'}</button>`).join('')}</span></div>`).join('') || '<p class="muted">沒有人作答</p>'}</div>`;
+    } else body = `<p class="count muted">請大家在手機上輸入答案</p>`;
+  } else body = optsHtml(q, reveal ? D : null);
+  const note = reveal && q.note ? `<div class="note">${esc(q.note)}</div>` : '';
+  const extra = reveal && q.type !== 'open' ? ` · 答對 ${D.correct_n} 人` : '';
+  st.innerHTML = `<div class="qhead"><strong>第 ${D.q_index + 1} 題／共 ${D.total} 題</strong><span class="tag">${TYPE_NAMES[q.type]}</span><span class="tag">${label}</span><span class="sp"></span>
+      <span class="count">已作答 ${D.answered}／${D.players}${extra}</span><span class="secs" id="hsecs"></span></div>
+    ${D.phase === 'question' ? '<div class="bar"><i id="htb"></i></div>' : ''}
+    <h2 class="qtext">${esc(q.text)}</h2>${body}${note}`;
+  st.querySelectorAll('.aw button').forEach(b => b.addEventListener('click', async () => {
+    try { await hostRpc('party_host_award', { p_player: b.dataset.id, p_points: +b.dataset.p }); lastKey = ''; poll(); } catch (e) {}
+  }));
+  updCtrl();
+}
+
+function optsHtml(q, d) {
+  if (q.type === 'open') return '';
+  const ans = new Set(d ? q.answer : []);
+  const dist = d && d.dist ? d.dist : null;
+  const max = dist ? Math.max(1, ...dist) : 1;
+  return `<div class="grid">${q.options.map((o, i) => `<div class="opt ${ans.has(i) ? 'right' : ''}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span>
+    ${dist ? `<span class="n">${dist[i]} 人</span><i class="fill" style="width:${dist[i] / max * 100}%"></i>` : ''}</div>`).join('')}</div>`;
+}
+
+function curIndex() { return preview !== null ? preview : (D && D.phase !== 'lobby' && D.phase !== 'podium' ? D.q_index : -1); }
+
+function updCtrl() {
+  const i = curIndex(), total = QS.length, m = $('bMain');
+  $('bPrev').disabled = i <= 0;
+  $('bNext').disabled = i >= total - 1;
+  let label = '', act = null;
+  if (preview !== null) { label = `開始作答（第 ${preview + 1} 題）`; act = 'start'; }
+  else if (D.phase === 'lobby') { label = total ? '顯示第 1 題' : '尚無題目'; act = total ? 'first' : null; }
+  else if (D.phase === 'question') { label = '提前截止'; act = 'lock'; }
+  else if (D.phase === 'locked') { label = '揭曉答案'; act = 'reveal'; }
+  else if (D.phase === 'reveal') { label = D.q_index >= total - 1 ? '看排行榜' : '下一題'; act = D.q_index >= total - 1 ? 'podium' : 'next'; }
+  else { label = '回大廳'; act = 'lobby'; }
+  m.textContent = label; m.dataset.act = act || ''; m.disabled = !act;
+  $('info').textContent = `已加入 ${D.players} 人 · 空白鍵＝${label} · ←→ 換題`;
+}
+
+async function control(action, idx) {
+  if (busy) return; busy = true;
+  try {
+    const r = await hostRpc('party_host_control', { p_action: action, p_index: idx ?? null });
+    if (r.error) toast('操作失敗：' + r.error);
+  } catch (e) { if (e.message !== 'auth') toast('連線失敗，請再按一次'); }
+  busy = false; lastKey = ''; await poll();
+}
+
+async function mainAction() {
+  const act = $('bMain').dataset.act;
+  if (!act) return;
+  if (act === 'first') { preview = 0; lastKey = ''; return renderStage(); }
+  if (act === 'next') { preview = D.q_index + 1; lastKey = ''; return renderStage(); }
+  if (act === 'start') {
+    const i = preview;
+    if (D.q_index === i && D.answered > 0 && !confirm(`第 ${i + 1} 題已經收到 ${D.answered} 份答案，重新開始會清除這些答案。確定嗎？`)) return;
+    preview = null; return control('start', i);
+  }
+  return control(act);
+}
+$('bMain').addEventListener('click', mainAction);
+$('bPrev').addEventListener('click', () => { const i = curIndex(); if (i > 0) { preview = i - 1; lastKey = ''; renderStage(); } });
+$('bNext').addEventListener('click', () => { const i = curIndex(); if (i < QS.length - 1) { preview = i + 1; lastKey = ''; renderStage(); } });
+$('bBoard').addEventListener('click', () => { preview = null; control('podium'); });
+$('bLobby').addEventListener('click', () => { preview = null; control('lobby'); });
+document.addEventListener('keydown', e => {
+  if (tab !== 'stage' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $('ctrl').classList.contains('hide')) return;
+  if (e.key === ' ') { e.preventDefault(); mainAction(); }
+  else if (e.key === 'ArrowRight') $('bNext').click();
+  else if (e.key === 'ArrowLeft') $('bPrev').click();
+});
+
+function tick() {
+  const s = $('hsecs');
+  if (s && D && preview === null) {
+    if (D.phase === 'question' && D.ends_at) {
+      const left = Math.max(0, Date.parse(D.ends_at) - serverNow());
+      s.textContent = Math.ceil(left / 1000);
+      const b = $('htb'); if (b && D.question) b.style.width = (left / (D.question.seconds * 1000) * 100) + '%';
+      if (left <= 0 && !tick.kicked) { tick.kicked = true; setTimeout(() => { tick.kicked = false; poll(); }, 300); }
+    } else s.textContent = '';
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+let pt = null;
+async function poll() {
+  clearTimeout(pt);
+  if (!PIN) return;
+  try {
+    const d = await hostRpc('party_host_dashboard');
+    if (!d.error) { D = d; renderStage(); if (tab === 'admin') updPlayers(); }
+  } catch (e) { if (e.message === 'auth') return; }
+  pt = setTimeout(poll, 1000);
+}
+
+// ---------------- editor ----------------
+function renderEditor() {
+  const ed = $('edit');
+  ed.innerHTML = `<div class="ed">
+    <div class="sticky"><button class="primary" id="eSave">儲存題庫</button><button id="eAdd">＋ 新增題目</button><button id="eExp">匯出（複製 JSON）</button><button id="eImp">匯入 JSON</button><span class="muted" id="eMsg"></span></div>
+    <div id="impBox" class="card hide" style="padding:16px;display:grid;gap:10px"><textarea id="impTa" rows="6" placeholder="貼上匯出的 JSON"></textarea><div><button id="impGo" class="primary">套用（還要按儲存）</button></div></div>
+    ${QS.map((q, i) => eqHtml(q, i)).join('')}
+    <p class="muted">提示：活動進行中改題目，已作答的題號不會變，最好在開場前改完。每次儲存後，手機作答連結不用重新分享。</p></div>`;
+  ed.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', onField));
+  ed.querySelectorAll('[data-a]').forEach(el => el.addEventListener('click', onAct));
+  $('eSave').addEventListener('click', saveQs);
+  $('eAdd').addEventListener('click', () => { QS.push({ type: 'single', text: '', options: ['', '', '', ''], answer: [0], note: '', seconds: 15 }); renderEditor(); window.scrollTo(0, document.body.scrollHeight); });
+  $('eExp').addEventListener('click', async () => { const t = JSON.stringify(QS, null, 1); try { await navigator.clipboard.writeText(t); toast('已複製題庫 JSON'); } catch (e) { $('impBox').classList.remove('hide'); $('impTa').value = t; toast('請手動複製下方文字'); } });
+  $('eImp').addEventListener('click', () => $('impBox').classList.toggle('hide'));
+  $('impGo').addEventListener('click', () => { try { const a = JSON.parse($('impTa').value); if (!Array.isArray(a)) throw 0; QS = a; renderEditor(); toast('已套用，記得按「儲存題庫」'); } catch (e) { toast('JSON 格式不正確'); } });
+}
+
+function eqHtml(q, i) {
+  const multi = q.type === 'multi';
+  let opts = '';
+  if (q.type === 'single' || q.type === 'multi') {
+    opts = q.options.map((o, j) => `<div class="orow"><b>${LETTERS[j]}</b><input data-f="opt" data-i="${i}" data-j="${j}" value="${esc(o)}" aria-label="選項 ${LETTERS[j]}">
+      <label><input type="${multi ? 'checkbox' : 'radio'}" name="ans${i}" data-f="ans" data-i="${i}" data-j="${j}" ${q.answer.includes(j) ? 'checked' : ''}>正解</label>
+      <button data-a="delopt" data-i="${i}" data-j="${j}" ${q.options.length <= 2 ? 'disabled' : ''} aria-label="刪除選項">✕</button></div>`).join('')
+      + (q.options.length < 6 ? `<div><button data-a="addopt" data-i="${i}">＋ 新增選項</button></div>` : '');
+  } else if (q.type === 'tf') {
+    opts = ['對', '錯'].map((o, j) => `<div class="orow"><b>${o}</b><span></span><label><input type="radio" name="ans${i}" data-f="ans" data-i="${i}" data-j="${j}" ${q.answer.includes(j) ? 'checked' : ''}>正解</label><span></span></div>`).join('');
+  } else opts = `<p class="muted" style="margin:0">問答題：手機上可以打字作答，揭曉時你在大螢幕上逐一給分。</p>`;
+  return `<div class="card eq"><h3>第 ${i + 1} 題</h3>
+    <div class="row"><div><span class="lab">題目</span><textarea rows="2" data-f="text" data-i="${i}">${esc(q.text)}</textarea></div>
+      <div><span class="lab">題型</span><select data-f="type" data-i="${i}">${Object.entries(TYPE_NAMES).map(([k, v]) => `<option value="${k}" ${q.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div><span class="lab">作答秒數</span><input type="number" min="5" max="300" data-f="seconds" data-i="${i}" value="${q.seconds}"></div></div>
+    ${opts}
+    <div><span class="lab">揭曉補充（選填）</span><textarea rows="2" data-f="note" data-i="${i}">${esc(q.note)}</textarea></div>
+    <div class="acts"><button data-a="up" data-i="${i}" ${i === 0 ? 'disabled' : ''}>上移</button><button data-a="down" data-i="${i}" ${i === QS.length - 1 ? 'disabled' : ''}>下移</button><button data-a="dup" data-i="${i}">複製</button><button class="danger" data-a="del" data-i="${i}">刪除</button></div></div>`;
+}
+
+function onField(e) {
+  const el = e.target, i = +el.dataset.i, j = +el.dataset.j, q = QS[i], f = el.dataset.f;
+  if (f === 'text' || f === 'note') q[f] = el.value;
+  else if (f === 'seconds') q.seconds = +el.value || 15;
+  else if (f === 'opt') q.options[j] = el.value;
+  else if (f === 'ans') {
+    if (q.type === 'multi') { const s = new Set(q.answer); el.checked ? s.add(j) : s.delete(j); q.answer = [...s].sort(); }
+    else q.answer = [j];
+  } else if (f === 'type') {
+    const t = el.value;
+    if (t === 'tf') { q.options = ['對', '錯']; q.answer = [0]; }
+    else if (t === 'open') { q.options = []; q.answer = []; }
+    else { if (q.options.length < 2 || q.type === 'tf') q.options = ['', '', '', '']; if (!q.answer.length || t === 'single') q.answer = [q.answer[0] ?? 0]; }
+    q.type = t; renderEditor();
+  }
+}
+
+function onAct(e) {
+  const b = e.currentTarget, i = +b.dataset.i, j = +b.dataset.j, a = b.dataset.a, q = QS[i];
+  if (a === 'up') [QS[i - 1], QS[i]] = [QS[i], QS[i - 1]];
+  else if (a === 'down') [QS[i + 1], QS[i]] = [QS[i], QS[i + 1]];
+  else if (a === 'dup') QS.splice(i + 1, 0, JSON.parse(JSON.stringify(q)));
+  else if (a === 'del') { if (!confirm(`刪除第 ${i + 1} 題？`)) return; QS.splice(i, 1); }
+  else if (a === 'addopt') q.options.push('');
+  else if (a === 'delopt') { q.options.splice(j, 1); q.answer = q.answer.filter(x => x !== j).map(x => x > j ? x - 1 : x); if (!q.answer.length && q.type !== 'multi') q.answer = [0]; }
+  renderEditor();
+}
+
+function validate() {
+  for (let i = 0; i < QS.length; i++) {
+    const q = QS[i], n = `第 ${i + 1} 題`;
+    if (!q.text.trim()) return n + '還沒有題目';
+    if (q.type === 'single' || q.type === 'multi') {
+      if (q.options.some(o => !o.trim())) return n + '有空白選項';
+      if (!q.answer.length) return n + '還沒勾正解';
+    }
+  }
+  return '';
+}
+
+async function saveQs() {
+  const err = validate();
+  if (err) { $('eMsg').textContent = err; toast(err); return; }
+  try {
+    const r = await hostRpc('party_host_save_questions', { p_questions: QS });
+    if (r.ok) { await loadQs(); $('eMsg').textContent = `已儲存 ${r.count} 題`; toast('題庫已儲存'); lastKey = ''; }
+    else toast('儲存失敗');
+  } catch (e) { if (e.message !== 'auth') toast('連線失敗，請再按一次'); }
+}
+
+// ---------------- admin ----------------
+function renderAdmin() {
+  $('admin').innerHTML = `<div class="adm">
+    <section class="card"><h3>手機作答連結</h3><p class="url" style="margin:0">${esc(JOIN_URL)}</p><div><button id="cpLink">複製連結（可貼到 LINE）</button></div></section>
+    <section class="card"><h3>已加入的玩家（<span id="pc">0</span> 人）</h3><p class="muted" style="margin:0">點名字可以把亂取名的玩家移除。</p><div class="plist" id="plist"></div></section>
+    <section class="card"><h3>重新開局</h3><p class="muted" style="margin:0">彩排完記得按「清空玩家與分數」，正式開始時大家再重新加入。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="danger" id="rsScore">只清空分數</button><button class="danger" id="rsAll">清空玩家與分數</button></div></section>
+    <section class="card"><h3>變更主持人 PIN</h3><form id="pf" style="display:grid;gap:10px;max-width:360px"><input id="np" type="password" autocomplete="new-password" placeholder="新 PIN（至少 6 碼）"><button>變更</button></form></section></div>`;
+  $('cpLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(JOIN_URL); toast('已複製，可貼到 LINE'); } catch (e) { toast('請手動複製上方連結'); } });
+  $('rsScore').addEventListener('click', () => { if (confirm('清空所有人的分數與作答？玩家名單會保留。')) { preview = null; control('reset_scores'); } });
+  $('rsAll').addEventListener('click', () => { if (confirm('清空所有玩家與分數？大家需要重新加入。')) { preview = null; control('reset_all'); } });
+  $('pf').addEventListener('submit', async e => {
+    e.preventDefault(); const np = $('np').value.trim();
+    if (np.length < 6) return toast('PIN 至少 6 碼');
+    try { const r = await hostRpc('party_host_set_pin', { p_new: np }); if (r.ok) { PIN = np; try { sessionStorage.setItem('sdi-party-pin', np); } catch (e) {} $('np').value = ''; toast('PIN 已變更'); } } catch (e) {}
+  });
+  updPlayers();
+}
+
+function updPlayers() {
+  const pl = $('plist'); if (!pl || !D) return;
+  const k = JSON.stringify(D.names); if (pl.dataset.k === k) return; pl.dataset.k = k;
+  $('pc').textContent = D.players;
+  pl.innerHTML = D.names.map(n => `<button data-id="${esc(n.id)}">${esc(n.name)} ✕</button>`).join('') || '<span class="muted">還沒有人加入</span>';
+  pl.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm(`移除「${b.textContent.slice(0, -2)}」？`)) return;
+    try { await hostRpc('party_host_kick', { p_player: b.dataset.id }); poll(); } catch (e) {}
+  }));
+}
+
+if (PIN) start().catch(() => logout());
+}
+</script>
+</body>
+</html>
