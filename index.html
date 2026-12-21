@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>恆達尾牙｜手機作答</title>
-<meta name="theme-color" content="#10201f">
+<meta name="theme-color" content="#6b0a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -19,15 +19,15 @@ h1{font-size:34px;line-height:1.15;margin:0;font-weight:900}
 h2{font-size:22px;line-height:1.35;margin:0}
 .q{padding:20px 18px;display:flex;flex-direction:column;gap:14px}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.qhead strong{color:var(--gold)}
+.qhead strong{color:var(--gold);font-size:15px;line-height:1.35}
 .opts{display:grid;gap:10px}
 .timer{font-size:15px;color:var(--dim);display:flex;justify-content:space-between}
 .result{padding:22px;text-align:center;display:flex;flex-direction:column;gap:8px}
 .big{font-size:44px;font-weight:900;line-height:1.1}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
-.note{background:#0f1f1f;border-radius:12px;padding:12px 14px;color:var(--dim);font-size:15px;text-align:left}
+.note{background:var(--field);border-radius:12px;padding:12px 14px;color:var(--dim);font-size:15px;text-align:left}
 .top{display:grid;gap:8px;text-align:left}
-.top div{display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;background:#1f3836}
+.top div{display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;background:#7a1219}
 .top div.me{border:1px solid var(--gold)}
 .err{color:var(--bad);font-size:14px;min-height:20px}
 </style>
@@ -79,7 +79,7 @@ function renderJoin(msg) {
 }
 
 function stateKey(s) {
-  return [s.phase, s.q_index, s.started_at, s.mine ? JSON.stringify(s.mine) : '', s.score, s.rank, s.total, s.phase === 'podium' ? JSON.stringify(s.top) : ''].join('|');
+  return [s.phase, s.q_index, s.started_at, JSON.stringify(s.top3 || ''), s.mine ? JSON.stringify(s.mine) : '', s.score, s.rank, s.total, s.phase === 'podium' ? JSON.stringify(s.top) : ''].join('|');
 }
 
 function render(s) {
@@ -98,15 +98,22 @@ function render(s) {
   }
   if (s.phase === 'podium') {
     const top = (s.top || []).map(t => `<div class="${t.name === me.name ? 'me' : ''}"><span>第 ${t.rank} 名　${esc(t.name)}</span><b>${t.score}</b></div>`).join('');
-    view.innerHTML = `<section class="card result"><p class="brand">排行榜</p>
+    view.innerHTML = `<section class="card result"><p class="brand">排行榜前十名</p>
       <div class="big">第 ${s.rank ?? '–'} 名</div><p class="muted">你目前 ${s.score ?? 0} 分</p>
       <div class="top">${top}</div></section>`;
     return;
   }
   const q = s.question;
   if (!q) { view.innerHTML = `<section class="card hero"><h2>請稍候…</h2></section>`; return; }
-  const head = `<div class="qhead"><strong>第 ${s.q_index + 1} 題／共 ${s.total} 題</strong><span class="tag">${TYPE_NAMES[q.type]}</span></div><h2>${esc(q.text)}</h2>`;
+  const head = `<div class="qhead"><strong>${stageLabel(s.info)}</strong><span class="tag">${TYPE_NAMES[q.type]}</span></div><h2>${esc(q.text)}</h2>`;
   const mine = s.mine;
+
+  if (s.phase === 'ready') {
+    const ph = q.type === 'open' ? '<div class="note">問答題：開始後請在這裡輸入答案</div>'
+      : `<div class="opts">${Array.from({ length: q.n_options }, (_, i) => `<div class="opt blur"><span class="l">${LETTERS[i]}</span><span class="t">選項內容稍後揭曉</span></div>`).join('')}</div>`;
+    view.innerHTML = `<section class="card q">${head}${ph}<p class="muted" style="margin:0;text-align:center">看大螢幕，主持人按「開始作答」後選項就會出現（${q.seconds} 秒）</p></section>`;
+    return;
+  }
 
   if (s.phase === 'question' && !mine) {
     let body;
@@ -153,8 +160,9 @@ function render(s) {
     status = !mine ? `<div class="big bad" style="font-size:28px">這題沒有作答</div>`
       : mine.correct ? `<div class="big ok">答對了！+${mine.points}</div>` : `<div class="big bad">差一點！</div>`;
   }
-  const note = reveal && s.note ? `<div class="note">${esc(s.note)}</div>` : '';
-  view.innerHTML = `<section class="card q">${head}${opts}</section><section class="card result">${status}${reveal ? scoreLine : ''}${note}</section>`;
+  const note = reveal && s.note ? `<div class="note">💡 ${esc(s.note)}</div>` : '';
+  const t3 = reveal ? `<section class="card result"><p class="brand" style="margin:0">${q.type === 'open' ? '本題最高分前三名' : '最快答對前三名'}</p>${top3Html(s.top3, me.name)}</section>` : '';
+  view.innerHTML = `<section class="card result">${status}${reveal ? scoreLine : ''}</section>${t3}<section class="card q">${head}${opts}${note}</section>`;
 }
 
 async function send(q) {

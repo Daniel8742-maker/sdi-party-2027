@@ -26,7 +26,7 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const LETTERS = 'ABCDEF';
+const LETTERS = 'ABCDEFGH';
 const TYPE_NAMES = { single: '單選題', multi: '多選題', tf: '是非題', open: '問答題' };
 
 const RAM_SVG = `<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -41,3 +41,13 @@ const RAM_SVG = `<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" st
 <path d="M78 72h44l14 12 30-6-30 26-12 50-24 16-24-16-12-50-30-26 30 6z"/>
 <path d="M80 108l12 7M120 108l-12 7M92 146l8 5 8-5M100 151v8"/>
 </svg>`;
+
+function stageLabel(info) {
+  if (!info) return '';
+  return `第 ${info.round_no} 回合${info.round_name ? '「' + info.round_name + '」' : ''} · 第 ${info.stage} 關／共 ${info.stage_total} 關`;
+}
+function top3Html(list, me) {
+  const medal = ['冠軍', '亞軍', '季軍'];
+  if (!list || !list.length) return '<p class="muted" style="margin:0;text-align:center">這題沒有人答對</p>';
+  return `<div class="top3">${list.map((t, i) => `<div class="${i === 0 ? 'g' : ''}"><div class="m">${medal[i]}${t.ms != null ? ' · ' + (t.ms / 1000).toFixed(1) + ' 秒' : ''}</div><div class="n">${esc(t.name)}${me && t.name === me ? '（你）' : ''}</div></div>`).join('')}</div>`;
+}
