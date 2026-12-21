@@ -47,7 +47,33 @@ function stageLabel(info) {
   return `第 ${info.round_no} 回合${info.round_name ? '「' + info.round_name + '」' : ''} · 第 ${info.stage} 關／共 ${info.stage_total} 關`;
 }
 function top3Html(list, me) {
-  const medal = ['冠軍', '亞軍', '季軍'];
+  const medal = ['🥇 冠軍', '🥈 亞軍', '🥉 季軍'];
   if (!list || !list.length) return '<p class="muted" style="margin:0;text-align:center">這題沒有人答對</p>';
-  return `<div class="top3">${list.map((t, i) => `<div class="${i === 0 ? 'g' : ''}"><div class="m">${medal[i]}${t.ms != null ? ' · ' + (t.ms / 1000).toFixed(1) + ' 秒' : ''}</div><div class="n">${esc(t.name)}${me && t.name === me ? '（你）' : ''}</div></div>`).join('')}</div>`;
+  return `<div class="top3">${list.map((t, i) => `<div class="win ${i === 0 ? 'g' : ''}"><div class="m">${medal[i]}${t.ms != null ? ' · ' + (t.ms / 1000).toFixed(1) + ' 秒' : ''}</div><div class="n flash" style="animation-delay:${i * .15}s">${esc(t.name)}${me && t.name === me ? '（你）' : ''}</div></div>`).join('')}</div>`;
+}
+
+const TYPE_HINT = {
+  single: '只有一個答案，相信你的直覺！',
+  multi: '小心！正解可能不只一個 😏',
+  tf: '對還是錯？五五波，賭一把！',
+  open: '動動手指，打出你的神回覆！'
+};
+
+// 每題之間的過場動畫；ms 為停留時間
+function showTransition(info, type, ms) {
+  if (!info) return;
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) ms = 1200; } catch (e) {}
+  const old = document.querySelector('.trans'); if (old) old.remove();
+  const newRound = info.stage === 1;
+  const el = document.createElement('div');
+  el.className = 'trans';
+  el.style.setProperty('--dur', (ms / 1000) + 's');
+  const sparks = Array.from({ length: 18 }, (_, i) => `<i class="spark" style="--a:${i * 20}deg;--r:${30 + (i % 3) * 10}vmin;--d:${(i % 6) * .08}s"></i>`).join('');
+  el.innerHTML = `<div class="rays"></div><div class="ring"></div>${sparks}<div class="box">
+    <div class="k1">${newRound ? '新回合開始' : '第 ' + info.round_no + ' 回合' + (info.round_name ? '「' + esc(info.round_name) + '」' : '')}</div>
+    <div class="k2">${newRound ? '第 ' + info.round_no + ' 回合<br>' + esc(info.round_name || '') : '第 ' + info.stage + ' 關'}</div>
+    <div class="k3">${newRound ? '第 1 關 · ' : '共 ' + info.stage_total + ' 關 · '}${TYPE_NAMES[type] || ''}</div>
+    <div class="k4">${TYPE_HINT[type] || ''}</div></div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), ms + 600);
 }

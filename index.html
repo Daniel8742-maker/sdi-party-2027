@@ -29,12 +29,15 @@ h2{font-size:22px;line-height:1.35;margin:0}
 .top{display:grid;gap:8px;text-align:left}
 .top div{display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;background:#7a1219}
 .top div.me{border:1px solid var(--gold)}
+.top3 .n{font-size:21px;overflow-wrap:normal;word-break:keep-all}
+header .brand{white-space:nowrap}
+header .me{font-size:13px;text-align:right}
 .err{color:var(--bad);font-size:14px;min-height:20px}
 </style>
 </head>
 <body>
 <main>
-  <header><span class="brand">恆達空間智庫 · 尾牙有獎徵答</span><span class="me" id="me"></span></header>
+  <header><span class="brand">恆達尾牙 · 有獎徵答</span><span class="me" id="me"></span></header>
   <div id="view">
     <section class="card hero" id="loading"><div class="ram" id="ram1"></div><p class="muted">連線中…</p></section>
   </div>
@@ -48,7 +51,7 @@ $('ram1').innerHTML = RAM_SVG;
 const KEY = 'sdi-party-2027-me';
 let me = null;
 try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-let st = null, lastKey = '', curQ = '', picks = new Set(), sending = false, draft = '';
+let st = null, lastKey = '', curQ = '', lastTrans = null, picks = new Set(), sending = false, draft = '';
 
 function saveMe(v) { me = v; try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} }
 
@@ -88,7 +91,7 @@ function render(s) {
   const qid = s.q_index + '|' + s.started_at;
   if (qid !== curQ) { curQ = qid; picks = new Set(); draft = ''; }
   lastKey = key;
-  $('me').textContent = me ? '👤 ' + me.name : '';
+  $('me').textContent = me ? `👤 ${me.name}${s.score != null ? ' · 🏮 ' + s.score + ' 分' + (s.rank ? '・第 ' + s.rank + ' 名' : '') : ''}` : '';
   const scoreLine = s.score > 0 ? `<p class="muted">目前 ${s.score} 分 · 第 ${s.rank} 名（共 ${s.players} 人）</p>` : '';
 
   if (s.phase === 'lobby') {
@@ -109,6 +112,7 @@ function render(s) {
   const mine = s.mine;
 
   if (s.phase === 'ready') {
+    if (lastTrans !== s.q_index) { lastTrans = s.q_index; showTransition(s.info, q.type, s.info && s.info.stage === 1 ? 3600 : 2800); }
     const ph = q.type === 'open' ? '<div class="note">問答題：開始後請在這裡輸入答案</div>'
       : `<div class="opts">${Array.from({ length: q.n_options }, (_, i) => `<div class="opt blur"><span class="l">${LETTERS[i]}</span><span class="t">選項內容稍後揭曉</span></div>`).join('')}</div>`;
     view.innerHTML = `<section class="card q">${head}${ph}<p class="muted" style="margin:0;text-align:center">看大螢幕，主持人按「開始作答」後選項就會出現（${q.seconds} 秒）</p></section>`;
