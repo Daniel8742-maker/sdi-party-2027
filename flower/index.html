@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>永生花玻璃香氛杯｜手機搶答</title>
+<meta name="theme-color" content="#f6efe2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+<style>
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header .me{font-size:14px;color:var(--dim)}
+#view{flex:1;display:flex;flex-direction:column;gap:16px}
+.hero{padding:28px 22px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.hero .ram{width:150px}
+h1{font-size:34px;line-height:1.15;margin:0;font-weight:900}
+h2{font-size:22px;line-height:1.35;margin:0}
+.q{padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qhead strong{color:var(--gold);font-size:15px;line-height:1.35}
+.opts{display:grid;gap:10px}
+.timer{font-size:15px;color:var(--dim);display:flex;justify-content:space-between}
+.result{padding:22px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.big{font-size:44px;font-weight:900;line-height:1.1}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.note{background:var(--field);border-radius:12px;padding:12px 14px;color:var(--dim);font-size:15px;text-align:left}
+.top{display:grid;gap:8px;text-align:left}
+.top div{display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;background:var(--panel2)}
+.top div.me{border:1px solid var(--gold)}
+.top3 .n{font-size:21px;overflow-wrap:normal;word-break:keep-all}
+header .brand{white-space:nowrap}
+header .me{font-size:13px;text-align:right}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="brand">112會 · 永生花香氛杯</span><span class="me" id="me"></span></header>
+  <div id="view">
+    <section class="card hero" id="loading"><div class="ram" id="ram1"></div><p class="muted">連線中…</p></section>
+  </div>
+</main>
+<script src="common.js?v=3"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const view = $('view');
+$('ram1').innerHTML = RAM_SVG;
+const KEY = 'fl-112-me';
+let me = null;
+try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+let st = null, lastKey = '', curQ = '', lastTrans = null, picks = new Set(), sending = false, draft = '';
+
+function saveMe(v) { me = v; try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} }
+
+function renderJoin(msg) {
+  lastKey = 'join';
+  $('me').textContent = '';
+  view.innerHTML = `<section class="card hero">
+    <div class="ram" style="width:150px">${RAM_SVG}</div>
+    <p class="brand">12/26（六）· 台北市召會112會</p>
+    <h1>動手做香氛，<br>也動動腦！</h1>
+    <p class="muted">輸入名字加入，排行榜會顯示這個名字。</p>
+    <form id="jf" style="width:100%;display:grid;gap:10px">
+      <input id="nm" maxlength="20" placeholder="你的名字" autocomplete="name" required>
+      <button class="primary" id="jb">加入</button>
+      <div class="err" id="je">${esc(msg || '')}</div>
+    </form></section>`;
+  $('jf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('nm').value.trim();
+    if (!name) return;
+    $('jb').disabled = true;
+    try {
+      const r = await rpc('fl_join', { p_name: name });
+      if (r.error) { $('je').textContent = r.error === 'name' ? '名字請在 20 字以內' : '目前無法加入'; $('jb').disabled = false; return; }
+      saveMe(r); lastKey = ''; poll(true);
+    } catch (err) { $('je').textContent = '網路不穩，請再按一次'; $('jb').disabled = false; }
+  });
+}
+
+function stateKey(s) {
+  return [s.phase, s.q_index, s.started_at, JSON.stringify(s.top3 || ''), s.mine ? JSON.stringify(s.mine) : '', s.score, s.rank, s.total, s.phase === 'podium' ? JSON.stringify(s.top) : ''].join('|');
+}
+
+function render(s) {
+  const key = stateKey(s);
+  if (key === lastKey) return;
+  const qid = s.q_index + '|' + s.started_at;
+  if (qid !== curQ) { curQ = qid; picks = new Set(); draft = ''; }
+  lastKey = key;
+  $('me').textContent = me ? `👤 ${me.name}${s.score != null ? ' · 🌸 ' + s.score + ' 分' + (s.rank ? '・第 ' + s.rank + ' 名' : '') : ''}` : '';
+  const scoreLine = s.score > 0 ? `<p class="muted">目前 ${s.score} 分 · 第 ${s.rank} 名（共 ${s.players} 人）</p>` : '';
+
+  if (s.phase === 'lobby') {
+    view.innerHTML = `<section class="card hero"><div class="ram" style="width:130px">${RAM_SVG}</div>
+      <h2>${esc(me.name)}，你已加入！</h2><p class="muted">看大螢幕，主持人開始後題目會自動出現在這裡。</p>${scoreLine}</section>`;
+    return;
+  }
+  if (s.phase === 'podium') {
+    const top = (s.top || []).map(t => `<div class="${t.name === me.name ? 'me' : ''}"><span>第 ${t.rank} 名　${esc(t.name)}</span><b>${t.score}</b></div>`).join('');
+    view.innerHTML = `<section class="card result"><p class="brand">排行榜前十名</p>
+      <div class="big">第 ${s.rank ?? '–'} 名</div><p class="muted">你目前 ${s.score ?? 0} 分</p>
+      <div class="top">${top}</div></section>`;
+    return;
+  }
+  const q = s.question;
+  if (!q) { view.innerHTML = `<section class="card hero"><h2>請稍候…</h2></section>`; return; }
+  const head = `<div class="qhead"><strong>${stageLabel(s.info)}</strong><span class="tag">${TYPE_NAMES[q.type]}</span></div><h2>${esc(q.text)}</h2>`;
+  const mine = s.mine;
+
+  if (s.phase === 'ready') {
+    if (lastTrans !== s.q_index) { lastTrans = s.q_index; showTransition(s.info, q.type, s.info && s.info.stage === 1 ? 3600 : 2800); }
+    const ph = q.type === 'open' ? '<div class="note">問答題：開始後請在這裡輸入答案</div>'
+      : `<div class="opts">${Array.from({ length: q.n_options }, (_, i) => `<div class="opt blur"><span class="l">${LETTERS[i]}</span><span class="t">選項內容稍後揭曉</span></div>`).join('')}</div>`;
+    view.innerHTML = `<section class="card q">${head}${ph}<p class="muted" style="margin:0;text-align:center">看大螢幕，主持人按「開始作答」後選項就會出現（${q.seconds} 秒）</p></section>`;
+    return;
+  }
+
+  if (s.phase === 'question' && !mine) {
+    let body;
+    if (q.type === 'open') {
+      body = `<textarea id="ta" rows="4" maxlength="300" placeholder="輸入你的答案"></textarea><button class="primary" id="send">送出答案</button>`;
+    } else {
+      body = `<div class="opts">${q.options.map((o, i) => `<button class="opt ${picks.has(i) ? 'sel' : ''}" data-i="${i}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`
+        + (q.type === 'multi' ? `<p class="muted" style="margin:0;font-size:14px">可複選，要全部選對才得分</p><button class="primary" id="send">送出答案</button>` : '');
+    }
+    view.innerHTML = `<section class="card q">${head}<div class="timer"><span>${q.type === 'open' ? '揭曉時由主持人評分' : '越快答對分數越高'}</span><span id="secs"></span></div><div class="bar"><i id="tb"></i></div>${body}<div class="err" id="se"></div></section>`;
+    view.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.i;
+      if (q.type === 'multi') { picks.has(i) ? picks.delete(i) : picks.add(i); b.classList.toggle('sel'); }
+      else { picks = new Set([i]); view.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); send(q); }
+    }));
+    const ta = $('ta'); if (ta) { ta.value = draft; ta.addEventListener('input', () => draft = ta.value); }
+    const sb = $('send'); if (sb) sb.addEventListener('click', () => send(q));
+    return;
+  }
+
+  // answered / locked / reveal
+  const reveal = s.phase === 'reveal';
+  const ans = new Set(s.answer || []);
+  const myc = new Set((mine && mine.choice) || []);
+  let opts = '';
+  if (q.type !== 'open') {
+    opts = `<div class="opts">${q.options.map((o, i) => {
+      let c = myc.has(i) ? 'sel' : '';
+      if (reveal) c = ans.has(i) ? 'right' : (myc.has(i) ? 'wrong' : '');
+      return `<div class="opt ${c}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></div>`;
+    }).join('')}</div>`;
+  } else if (mine) {
+    opts = `<div class="note">你的答案：${esc(mine.text)}</div>`;
+  }
+  let status;
+  if (!reveal) {
+    status = mine ? `<div class="big" style="font-size:28px">已送出 ✓</div><p class="muted">等待主持人揭曉答案</p>`
+      : (s.phase === 'question' ? '' : `<div class="big bad" style="font-size:28px">時間到</div><p class="muted">這題沒有作答</p>`);
+    if (s.phase === 'question' && mine) status += `<div class="timer"><span></span><span id="secs"></span></div><div class="bar"><i id="tb"></i></div>`;
+  } else if (q.type === 'open') {
+    status = mine && mine.points > 0 ? `<div class="big ok">+${mine.points}</div><p class="muted">主持人給你加分了！</p>`
+      : `<div class="big" style="font-size:28px">${mine ? '主持人評分中' : '這題沒有作答'}</div>`;
+  } else {
+    status = !mine ? `<div class="big bad" style="font-size:28px">這題沒有作答</div>`
+      : mine.correct ? `<div class="big ok">答對了！+${mine.points}</div>` : `<div class="big bad">差一點！</div>`;
+  }
+  const note = reveal && s.note ? `<div class="note">💡 ${esc(s.note)}</div>` : '';
+  const t3 = reveal ? `<section class="card result"><p class="brand" style="margin:0">${q.type === 'open' ? '本題最高分前三名' : '最快答對前三名'}</p>${top3Html(s.top3, me.name)}</section>` : '';
+  view.innerHTML = `<section class="card result">${status}${reveal ? scoreLine : ''}</section>${t3}<section class="card q">${head}${opts}${note}</section>`;
+}
+
+async function send(q) {
+  if (sending) return;
+  const se = $('se');
+  let args = { p_player: me.id, p_token: me.token, p_choice: null, p_text: null };
+  if (q.type === 'open') { args.p_text = ($('ta').value || '').trim(); if (!args.p_text) { se.textContent = '請先輸入答案'; return; } }
+  else { args.p_choice = [...picks]; if (!picks.size) { se.textContent = '請先選擇答案'; return; } }
+  sending = true;
+  view.querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    const r = await rpc('fl_submit', args);
+    if (r.error === 'closed') se.textContent = '時間到了，這題已截止';
+    else if (r.error === 'player') { saveMe(null); renderJoin('主持人已重新開局，請重新加入'); }
+    else if (r.error && r.error !== 'already') se.textContent = '送出失敗，請再試一次';
+  } catch (e) { se.textContent = '網路不穩，請再按一次'; view.querySelectorAll('button').forEach(b => b.disabled = false); }
+  sending = false;
+  lastKey = ''; poll(true);
+}
+
+function tick() {
+  const tb = $('tb'), secs = $('secs');
+  if (tb && st && st.phase === 'question' && st.ends_at) {
+    const total = st.question.seconds * 1000, left = Math.max(0, Date.parse(st.ends_at) - serverNow());
+    tb.style.width = (left / total * 100) + '%';
+    secs.textContent = Math.ceil(left / 1000) + ' 秒';
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+let timer = null;
+async function poll(now) {
+  clearTimeout(timer);
+  if (!me) { if (lastKey !== 'join') renderJoin(); return; }
+  try {
+    const s = await rpc('fl_get_state', { p_player: me.id, p_token: me.token });
+    if (!s.joined) { saveMe(null); renderJoin('主持人已重新開局，請重新加入'); return; }
+    st = s;
+    if (!sending) render(s);
+  } catch (e) {}
+  timer = setTimeout(poll, 1000);
+}
+poll(true);
+}
+</script>
+</body>
+</html>
